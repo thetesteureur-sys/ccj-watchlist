@@ -1,0 +1,29 @@
+name: Synchro watchlist CCJ
+
+on:
+  schedule:
+    # Toutes les 15 minutes (heure UTC ; GitHub peut prendre quelques minutes de retard)
+    - cron: "*/15 * * * *"
+  workflow_dispatch: # bouton « Run workflow » pour lancer à la main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ccj-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Récupérer le script
+        uses: actions/checkout@v4
+
+      - name: Mettre à jour le message Discord
+        run: python3 sync_ccj.py
+        env:
+          NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          DISCORD_MESSAGE_ID: ${{ secrets.DISCORD_MESSAGE_ID }}
